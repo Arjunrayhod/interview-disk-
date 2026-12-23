@@ -29,8 +29,8 @@ class AppConfig:
     listen_mode: str = "manual"   # "manual" | "auto"
     silence_threshold_sec: float = 1.7
     stt_engine: str = "google"    # "google" | "faster-whisper"
-    window_width: int = 560
-    window_height: int = 620
+    window_width: int = 620
+    window_height: int = 640
 
     def clamped_opacity(self) -> float:
         return max(0.30, min(1.00, float(self.opacity)))

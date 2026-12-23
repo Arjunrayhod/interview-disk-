@@ -8,7 +8,7 @@ from collections import deque
 from typing import Optional
 
 from PyQt6.QtCore import QPoint, Qt, QTimer
-from PyQt6.QtGui import QColor, QFont, QPainter
+from PyQt6.QtGui import QColor, QFont, QPainter, QTextOption
 from PyQt6.QtWidgets import (
     QApplication,
     QFrame,
@@ -18,6 +18,7 @@ from PyQt6.QtWidgets import (
     QPushButton,
     QSizeGrip,
     QTextBrowser,
+    QTextEdit,
     QVBoxLayout,
     QWidget,
 )
@@ -185,8 +186,8 @@ class StealthOverlayWindow(QWidget):
         )
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
         self.setFont(QFont("Segoe UI", 10))
-        self.resize(self.config.window_width, self.config.window_height)
-        self.setMinimumSize(420, 380)
+        self.resize(max(480, self.config.window_width), max(420, self.config.window_height))
+        self.setMinimumSize(480, 420)
         self.setWindowOpacity(self.config.clamped_opacity())
 
     def _build_ui(self) -> None:
@@ -363,11 +364,14 @@ class StealthOverlayWindow(QWidget):
         self.answer_view = QTextBrowser()
         self.answer_view.setOpenExternalLinks(True)
         self.answer_view.setFrameShape(QFrame.Shape.NoFrame)
+        self.answer_view.setLineWrapMode(QTextEdit.LineWrapMode.WidgetWidth)
+        self.answer_view.setWordWrapMode(QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere)
+        self.answer_view.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.answer_view.document().setDocumentMargin(12)
         self.answer_view.setStyleSheet(
             """
             QTextBrowser {
                 background-color: transparent;
-                padding: 10px 14px;
                 selection-background-color: rgba(0, 230, 118, 0.35);
             }
             QScrollBar:vertical {
@@ -643,6 +647,7 @@ class StealthOverlayWindow(QWidget):
 
     def _on_ai_finished(self) -> None:
         self._is_streaming = False
+        self.answer_view.setHtml(render_markdown_html(self._answer_buffer))
         self.status_label.setText("Done")
 
     def _show_error(self, message: str) -> None:

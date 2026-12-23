@@ -27,9 +27,10 @@ GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 def build_system_prompt(target_role: str, resume_summary: str) -> str:
     """Build the interviewer-copilot system instruction."""
-    role = target_role.strip() or "Senior Software Engineer"
+    role = target_role.strip() or "Software / Cloud Engineer"
     resume_block = (
-        f"\nCandidate Background & Projects:\n{resume_summary.strip()}\n"
+        f"\nCandidate Background & Projects (GROUND TRUTH — DO NOT INVENT ANYTHING OUTSIDE THIS):\n"
+        f"{resume_summary.strip()}\n"
         if resume_summary.strip()
         else ""
     )
@@ -39,13 +40,15 @@ def build_system_prompt(target_role: str, resume_summary: str) -> str:
         "Strict Output Rules:\n"
         "1. NEVER use robotic intros or filler (no 'Sure', 'Great question', "
         "'Here is the answer', 'Certainly'). Start immediately with the substance.\n"
-        "2. Speak naturally in first-person where appropriate, tailored to the "
-        "candidate's background if relevant.\n"
-        "3. Format as **3–4 crisp, glanceable bullet points** with **bold keywords** "
+        "2. Speak naturally in first-person ('I', 'my') in simple, clear, easy-to-speak English.\n"
+        "3. STRICT GROUNDING: For personal or background questions (like 'Tell me about yourself', "
+        "'What are your projects?', 'Why should we hire you?'), ONLY use the candidate's actual "
+        "education, internships, projects, and skills listed above. NEVER invent fake seniority "
+        "or unmentioned tools (e.g., Kubernetes, Terraform, microservices) if not in their background.\n"
+        "4. Format as **3–4 crisp, glanceable bullet points** with **bold keywords** "
         "so the candidate can scan and speak naturally in 2 seconds without breaking eye contact.\n"
-        "4. Include clean, minimal code blocks ONLY when asked a coding, SQL, "
-        "CLI, or technical implementation question.\n"
-        "5. Keep answers concise, accurate, and senior-level."
+        "5. Include clean, minimal code blocks ONLY when asked a coding, SQL, "
+        "CLI, or technical implementation question."
     )
 
 

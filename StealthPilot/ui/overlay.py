@@ -663,9 +663,11 @@ class StealthOverlayWindow(QWidget):
         self.answer_view.setHtml(render_markdown_html(err_md))
 
     def closeEvent(self, event) -> None:  # noqa: N802
-        self.config.window_width = self.width()
-        self.config.window_height = self.height()
-        self.config_manager.save(self.config)
+        # Reload latest config.json so external edits are not overwritten on exit
+        latest = self.config_manager.load()
+        latest.window_width = self.width()
+        latest.window_height = self.height()
+        self.config_manager.save(latest)
         self.hotkey_manager.stop()
         self.audio_worker.stop()
         super().closeEvent(event)

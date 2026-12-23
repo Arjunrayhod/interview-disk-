@@ -305,7 +305,7 @@ class StealthOverlayWindow(QWidget):
         self.hide_btn = QPushButton("—")
         self.hide_btn.setProperty("class", "TopBtn")
         self.hide_btn.setFixedWidth(26)
-        self.hide_btn.setToolTip("Hide / Show Overlay (Ctrl+Shift+H)")
+        self.hide_btn.setToolTip("Hide Overlay — press Ctrl+Shift+H to restore")
         self.hide_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.hide_btn.clicked.connect(self.on_toggle_hide)
         top_layout.addWidget(self.hide_btn)
@@ -557,6 +557,7 @@ class StealthOverlayWindow(QWidget):
         else:
             self.show()
             self.raise_()
+            self.activateWindow()
             self._enforce_stealth()
 
     def on_toggle_listen(self) -> None:

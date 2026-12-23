@@ -13,7 +13,9 @@ from ui.overlay import StealthOverlayWindow
 def main() -> int:
     app = QApplication(sys.argv)
     app.setApplicationName("StealthPilot")
-    app.setQuitOnLastWindowClosed(True)
+    # Keep running when hidden (— or Ctrl+Shift+H) so Ctrl+Shift+H can restore the overlay.
+    # Clicking × (close_btn) explicitly calls QApplication.quit() via closeEvent.
+    app.setQuitOnLastWindowClosed(False)
 
     config_manager = ConfigManager()
     window = StealthOverlayWindow(config_manager)

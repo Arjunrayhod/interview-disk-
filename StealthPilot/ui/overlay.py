@@ -38,10 +38,10 @@ from ui.settings_panel import SettingsPanel
 ANSWER_CSS = """
 <style>
 body, p, li, ul, ol, td, th, div, span {
-    color: #E8EAED;
+    color: #F1F3F5;
     font-family: 'Segoe UI', sans-serif;
-    font-size: 13.5px;
-    line-height: 1.52;
+    font-size: 14px;
+    line-height: 1.55;
 }
 body {
     margin: 0;
@@ -643,14 +643,18 @@ class StealthOverlayWindow(QWidget):
     def _on_ai_chunk(self, chunk: str) -> None:
         self._answer_buffer += chunk
         sb = self.answer_view.verticalScrollBar()
-        at_bottom = sb.value() >= sb.maximum() - 25
+        at_bottom = sb.value() >= sb.maximum() - 30
         self.answer_view.setHtml(render_markdown_html(self._answer_buffer))
         if at_bottom:
-            sb.setValue(sb.maximum())
+            QTimer.singleShot(0, lambda: sb.setValue(sb.maximum()))
 
     def _on_ai_finished(self) -> None:
         self._is_streaming = False
+        sb = self.answer_view.verticalScrollBar()
+        at_bottom = sb.value() >= sb.maximum() - 30
         self.answer_view.setHtml(render_markdown_html(self._answer_buffer))
+        if at_bottom:
+            QTimer.singleShot(0, lambda: sb.setValue(sb.maximum()))
         self.status_label.setText("Done")
 
     def _show_error(self, message: str) -> None:

@@ -22,7 +22,7 @@ except ImportError:  # pragma: no cover
     mss = None  # type: ignore[assignment]
     Image = None  # type: ignore[assignment]
 
-GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 
 def build_system_prompt(target_role: str, resume_summary: str) -> str:

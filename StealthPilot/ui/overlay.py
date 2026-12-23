@@ -630,7 +630,7 @@ class StealthOverlayWindow(QWidget):
     def _on_ai_started(self) -> None:
         self._is_streaming = True
         self._answer_buffer = ""
-        self.status_label.setText("Streaming Gemini 2.5 Flash...")
+        self.status_label.setText("Streaming Gemini 3.5 Flash Lite...")
         self.answer_view.setHtml(render_markdown_html("_Thinking..._"))
 
     def _on_ai_chunk(self, chunk: str) -> None:

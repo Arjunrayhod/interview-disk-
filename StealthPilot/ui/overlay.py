@@ -93,6 +93,7 @@ def render_markdown_html(text: str) -> str:
             f"{ANSWER_CSS}"
             "<p style='color:#6C727F;'>"
             "Press <b>Ctrl+Shift+L</b> to listen to the interviewer, "
+            "<b>Ctrl+Shift+R</b> to read the entire screen &amp; answer, "
             "<b>Ctrl+Shift+S</b> to solve a coding/MCQ screen, "
             "or type a question below."
             "</p>"
@@ -275,6 +276,13 @@ class StealthOverlayWindow(QWidget):
         self.screen_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.screen_btn.clicked.connect(self.on_screen_solve)
         top_layout.addWidget(self.screen_btn)
+
+        self.read_screen_btn = QPushButton("Read")
+        self.read_screen_btn.setProperty("class", "TopBtn")
+        self.read_screen_btn.setToolTip("Read Entire Screen & Answer (Ctrl+Shift+R)")
+        self.read_screen_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.read_screen_btn.clicked.connect(self.on_read_full_screen)
+        top_layout.addWidget(self.read_screen_btn)
 
         self.clear_btn = QPushButton("Clear")
         self.clear_btn.setProperty("class", "TopBtn")
@@ -462,6 +470,7 @@ class StealthOverlayWindow(QWidget):
         self.hotkey_manager.toggle_hide_requested.connect(self.on_toggle_hide)
         self.hotkey_manager.toggle_listen_requested.connect(self.on_toggle_listen)
         self.hotkey_manager.screen_solve_requested.connect(self.on_screen_solve)
+        self.hotkey_manager.read_screen_requested.connect(self.on_read_full_screen)
         self.hotkey_manager.clear_requested.connect(self.on_clear)
         self.hotkey_manager.opacity_up_requested.connect(
             lambda: self._adjust_opacity(0.05)
@@ -551,6 +560,17 @@ class StealthOverlayWindow(QWidget):
         self.question_banner.setVisible(True)
         self.status_label.setText("Capturing & solving screen...")
         self.ai_engine.solve_screen()
+
+    def on_read_full_screen(self) -> None:
+        user_prompt = self.quick_input.text().strip()
+        if user_prompt:
+            self.quick_input.clear()
+            self.question_banner.setText(f"Full Screen Read ({user_prompt})")
+        else:
+            self.question_banner.setText("Full Screen Read: Reading entire screen...")
+        self.question_banner.setVisible(True)
+        self.status_label.setText("Reading full screen...")
+        self.ai_engine.read_full_screen(user_prompt)
 
     def on_clear(self) -> None:
         self.ai_engine.cancel_active()

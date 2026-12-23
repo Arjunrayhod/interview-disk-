@@ -54,6 +54,7 @@ Run `build.bat` to compile `dist\StealthPilot.exe`.
 | :--- | :--- |
 | `Ctrl + Shift + H` | Instantly **Hide / Show** overlay |
 | `Ctrl + Shift + L` | **Start / Stop** listening & generate answer |
+| `Ctrl + Shift + R` | **Read Entire Screen & Answer** (all visible text, prompts, docs, errors) |
 | `Ctrl + Shift + S` | **Screen Vision Solve** (captures primary monitor for coding/MCQ) |
 | `Ctrl + Shift + C` | **Clear** current answer |
 | `Ctrl + Shift + Up` | **Increase** overlay opacity (+5%) |

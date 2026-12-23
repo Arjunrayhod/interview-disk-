@@ -18,6 +18,7 @@ class GlobalHotkeyManager(QObject):
     toggle_hide_requested = pyqtSignal()
     toggle_listen_requested = pyqtSignal()
     screen_solve_requested = pyqtSignal()
+    read_screen_requested = pyqtSignal()
     clear_requested = pyqtSignal()
     opacity_up_requested = pyqtSignal()
     opacity_down_requested = pyqtSignal()
@@ -40,6 +41,7 @@ class GlobalHotkeyManager(QObject):
             "<ctrl>+<shift>+h": self.toggle_hide_requested.emit,
             "<ctrl>+<shift>+l": self.toggle_listen_requested.emit,
             "<ctrl>+<shift>+s": self.screen_solve_requested.emit,
+            "<ctrl>+<shift>+r": self.read_screen_requested.emit,
             "<ctrl>+<shift>+c": self.clear_requested.emit,
             "<ctrl>+<shift>+<up>": self.opacity_up_requested.emit,
             "<ctrl>+<shift>+<down>": self.opacity_down_requested.emit,

@@ -64,6 +64,36 @@ def build_vision_prompt(target_role: str, resume_summary: str) -> str:
     )
 
 
+def build_full_screen_read_prompt(
+    target_role: str, resume_summary: str, user_prompt: str = ""
+) -> str:
+    """Build the prompt for reading the entire screen and answering everything visible."""
+    role = target_role.strip() or "Senior Software Engineer"
+    resume_block = (
+        f"\nCandidate Background & Projects:\n{resume_summary.strip()}\n"
+        if resume_summary.strip()
+        else ""
+    )
+    extra = (
+        f"\nSpecific User Request: {user_prompt.strip()}\n"
+        if user_prompt.strip()
+        else ""
+    )
+    return (
+        f"You are an undetectable real-time AI copilot assisting a candidate for: {role}."
+        f"{resume_block}{extra}\n"
+        "Read ALL visible content across the entire captured screen (questions, "
+        "interview prompts, chat messages, documents, slides, terminal errors, or code).\n"
+        "Strict Output Rules:\n"
+        "- No robotic intros or filler.\n"
+        "- Identify the main question, task, or context visible on the screen.\n"
+        "- Provide a direct, natural answer in **3–4 crisp, glanceable bullet points** "
+        "with **bold keywords** so the candidate can read it in 2 seconds.\n"
+        "- Include clean code, commands, or exact answers if the screen shows a "
+        "technical problem, error, or multiple-choice question."
+    )
+
+
 class GeminiEngine(QObject):
     """Thread-safe streaming client for Gemini 2.5 Flash."""
 
@@ -132,7 +162,21 @@ class GeminiEngine(QObject):
 
         threading.Thread(
             target=self._stream_vision_worker,
-            args=(req_id, role, resume),
+            args=(req_id, role, resume, False, ""),
+            daemon=True,
+        ).start()
+
+    def read_full_screen(self, user_prompt: str = "") -> None:
+        """Capture the entire virtual screen, read all visible content, and stream an answer."""
+        with self._lock:
+            self._request_id += 1
+            req_id = self._request_id
+            role = self._target_role
+            resume = self._resume_summary
+
+        threading.Thread(
+            target=self._stream_vision_worker,
+            args=(req_id, role, resume, True, user_prompt),
             daemon=True,
         ).start()
 
@@ -171,14 +215,24 @@ class GeminiEngine(QObject):
             if self._is_current(req_id):
                 self.error_occurred.emit(str(exc))
 
-    def _stream_vision_worker(self, req_id: int, role: str, resume: str) -> None:
+    def _stream_vision_worker(
+        self,
+        req_id: int,
+        role: str,
+        resume: str,
+        full_screen: bool = False,
+        user_prompt: str = "",
+    ) -> None:
         try:
             if mss is None or Image is None:
                 raise RuntimeError("mss and Pillow are required for Screen Vision.")
             client = self._get_client()
 
             with mss.mss() as sct:
-                monitor = sct.monitors[1] if len(sct.monitors) > 1 else sct.monitors[0]
+                if full_screen:
+                    monitor = sct.monitors[0]  # Entire virtual desktop (all monitors)
+                else:
+                    monitor = sct.monitors[1] if len(sct.monitors) > 1 else sct.monitors[0]
                 raw_shot = sct.grab(monitor)
                 img = Image.frombytes(
                     "RGB", raw_shot.size, raw_shot.bgra, "raw", "BGRX"
@@ -191,13 +245,16 @@ class GeminiEngine(QObject):
                 return
 
             self.response_started.emit()
-            prompt = build_vision_prompt(role, resume)
+            if full_screen:
+                prompt = build_full_screen_read_prompt(role, resume, user_prompt)
+            else:
+                prompt = build_vision_prompt(role, resume)
             image_part = types.Part.from_bytes(data=png_bytes, mime_type="image/png")
 
             stream = client.models.generate_content_stream(
                 model=GEMINI_MODEL,
                 contents=[image_part, prompt],
-                config=types.GenerateContentConfig(temperature=0.2),
+                config=types.GenerateContentConfig(temperature=0.25),
             )
             for chunk in stream:
                 if not self._is_current(req_id):

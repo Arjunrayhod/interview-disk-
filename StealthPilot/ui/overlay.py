@@ -37,11 +37,13 @@ from ui.settings_panel import SettingsPanel
 
 ANSWER_CSS = """
 <style>
-body {
+body, p, li, ul, ol, td, th, div, span {
     color: #E8EAED;
     font-family: 'Segoe UI', sans-serif;
     font-size: 13.5px;
     line-height: 1.52;
+}
+body {
     margin: 0;
     padding: 0;
 }
@@ -372,6 +374,7 @@ class StealthOverlayWindow(QWidget):
             """
             QTextBrowser {
                 background-color: transparent;
+                color: #E8EAED;
                 selection-background-color: rgba(0, 230, 118, 0.35);
             }
             QScrollBar:vertical {
